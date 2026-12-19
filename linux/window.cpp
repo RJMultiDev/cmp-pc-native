@@ -84,3 +84,9 @@ extern "C" int cmp_poll(int* data, float* scroll, char* text) {
     default: return -1;
     }
 }
+
+extern "C" const char* cmp_error() { return SDL_GetError(); }
+extern "C" int cmp_open_url(const char* url) { return SDL_OpenURL(url); }
+extern "C" char* cmp_get_clipboard() { return SDL_GetClipboardText(); }
+extern "C" int cmp_set_clipboard(const char* value) { return SDL_SetClipboardText(value); }
+extern "C" void cmp_free(void* ptr) { SDL_free(ptr); }

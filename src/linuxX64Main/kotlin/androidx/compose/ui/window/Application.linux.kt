@@ -29,7 +29,7 @@ private external fun windowSize(window: COpaquePointer, size: CPointer<IntVar>)
 private external fun poll(data: CPointer<IntVar>, scroll: CPointer<FloatVar>, text: CPointer<ByteVar>): Int
 @SymbolName("cmp_present")
 private external fun present(window: COpaquePointer, pixels: COpaquePointer, width: Int, height: Int): Int
-@SymbolName("SDL_GetError")
+@SymbolName("cmp_error")
 private external fun sdlError(): CPointer<ByteVar>
 
 internal actual fun runDesktopWindow(
@@ -44,6 +44,7 @@ internal actual fun runDesktopWindow(
         val window = checkNotNull(openWindow(title.cstr.ptr, width, height)) { sdlError().toKString() }
         var running = true
         installExit { running = false }
+        val dispatcher = installLinuxMainDispatcher(coroutineContext)
         val clock = TimeSource.Monotonic.markNow()
         var dirty = true
         val invalidate = { dirty = true }
@@ -93,6 +94,7 @@ internal actual fun runDesktopWindow(
                 recomposer.close()
             }
         } finally {
+            dispatcher.close()
             closeWindow(window)
         }
     }

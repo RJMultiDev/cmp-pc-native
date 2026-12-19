@@ -8,3 +8,14 @@ extern "C" int cmp_first_weekday(const char* locale) {
     ucal_close(calendar);
     return (day + 5) % 7 + 1;
 }
+
+// The static Skia archive hides these two ICU entry points used by Skiko Native.
+extern "C" const char* cmp_icu_default();
+extern "C" int32_t cmp_icu_tag(const char*, char*, int32_t, UBool, UErrorCode*);
+
+extern "C" const char* uloc_getDefault_skiko() { return cmp_icu_default(); }
+extern "C" int32_t uloc_toLanguageTag_skiko(
+    const char* locale, char* buffer, int32_t size, UBool strict, UErrorCode* status
+) {
+    return cmp_icu_tag(locale, buffer, size, strict, status);
+}

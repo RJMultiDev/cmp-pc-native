@@ -60,15 +60,10 @@ kotlin {
                 upstream.dir("ui/src/skikoMain/kotlin"),
             )
         }
-        linuxX64Main {
-            languageSettings.optIn("kotlin.native.SymbolNameIsInternal")
-            kotlin.srcDir("src/mingwX64Main/kotlin")
-            kotlin.exclude("rj/compose/windows/**", "**/Win32Scrollable.kt", "**/PlatformDateFormat.mingw.kt",
-                "**/PlatformClipboard.mingw.kt", "**/PlatformUriHandler.mingw.kt", "**/PlatformStringDelegate.mingw.kt",
-                "**/PlatformLocale.mingw.kt", "**/InteropView.mingw.kt")
-        }
+        linuxX64Main { languageSettings.optIn("kotlin.native.SymbolNameIsInternal") }
         listOf(mingwX64Main, linuxX64Main).forEach { target ->
             target.configure {
+                kotlin.srcDir("src/desktopNativeMain/kotlin")
                 dependsOn(skikoMain)
                 sources.forEach { (module, sourceSets) ->
                     sourceSets.forEach { kotlin.srcDir(upstream.dir("$module/src/$it/kotlin")) }

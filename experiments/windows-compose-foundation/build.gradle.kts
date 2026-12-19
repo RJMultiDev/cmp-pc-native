@@ -46,18 +46,13 @@ kotlin {
             dependsOn(multiplatformMain)
             sources.keys.forEach { kotlin.srcDir(upstream.dir("$it/src/nonJvmMain/kotlin")) }
         }
-        linuxX64Main {
-            kotlin.srcDir("src/mingwX64Main/kotlin")
-            kotlin.exclude("rj/compose/windows/**", "**/Win32Scrollable.kt", "**/PlatformDateFormat.mingw.kt",
-                "**/PlatformClipboard.mingw.kt", "**/PlatformUriHandler.mingw.kt", "**/PlatformStringDelegate.mingw.kt",
-                "**/PlatformLocale.mingw.kt", "**/InteropView.mingw.kt")
-        }
         listOf(mingwX64Main, linuxX64Main).forEach { target ->
             target.configure {
+                kotlin.srcDir("src/desktopNativeMain/kotlin")
                 dependsOn(nativeCommonMain)
                 sources.keys.forEach { kotlin.srcDir(upstream.dir("$it/src/nativeMain/kotlin")) }
                 // The Native desktop implementations that have no Apple API dependencies
-                // also serve the Windows target. Windows supplies its own wheel, key and clipboard glue.
+                // also serve the Win32 and SDL hosts.
                 kotlin.srcDir(upstream.dir("foundation/foundation/src/macosMain/kotlin"))
                 kotlin.exclude("**/MacosScrollable.macos.kt", "**/KeyMapping.macos.kt", "**/ClipboardUtils.macos.kt", "**/TextFieldSelectionState.macos.kt")
                 languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")

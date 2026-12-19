@@ -60,10 +60,13 @@ kotlin {
 package example
 
 import your.app.App
-import rj.compose.windowsApplication
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
 
-fun main() = windowsApplication("My App") {
-    App()
+fun main() = application {
+    Window(onCloseRequest = ::exitApplication, title = "My App") {
+        App()
+    }
 }
 ```
 

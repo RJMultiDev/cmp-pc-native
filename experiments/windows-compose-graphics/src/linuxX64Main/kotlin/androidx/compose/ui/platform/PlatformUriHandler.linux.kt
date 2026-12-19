@@ -3,7 +3,7 @@ package androidx.compose.ui.platform
 import kotlinx.cinterop.*
 import kotlin.native.SymbolName
 
-@SymbolName("SDL_OpenURL")
+@SymbolName("cmp_open_url")
 private external fun openUrl(url: CPointer<ByteVar>): Int
 
 internal actual fun createPlatformUriHandler(): UriHandler = object : UriHandler {

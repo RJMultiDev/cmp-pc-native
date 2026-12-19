@@ -16,8 +16,9 @@ file(GLOB_RECURSE sources CONFIGURE_DEPENDS
 add_library(CmpLinux SHARED ${sources} window.cpp dates.cpp
     ../experiments/windows-compose-runtime/skia-bridge/windows_dates.cpp)
 target_compile_features(CmpLinux PRIVATE cxx_std_20)
+target_compile_options(CmpLinux PRIVATE -fno-rtti)
 target_compile_definitions(CmpLinux PRIVATE
-    NDEBUG SK_BUILD_FOR_UNIX SK_ALLOW_STATIC_GLOBAL_INITIALIZERS=1
+    NDEBUG _GLIBCXX_USE_CXX11_ABI=0 SK_BUILD_FOR_UNIX SK_ALLOW_STATIC_GLOBAL_INITIALIZERS=1
     SK_FORCE_DISTANCE_FIELD_TEXT=0 SK_GAMMA_APPLY_TO_A8 SK_GAMMA_SRGB
     SK_SCALAR_TO_FLOAT_EXCLUDED SK_SUPPORT_GPU=1 SK_GANESH SK_GL
     SK_SHAPER_HARFBUZZ_AVAILABLE SK_UNICODE_AVAILABLE SK_SHAPER_UNICODE_AVAILABLE
@@ -36,9 +37,16 @@ target_include_directories(CmpLinux PRIVATE
     "${SKIA_ROOT}/third_party/icu" "${SKIA_ROOT}/third_party/externals/icu/source/common"
     "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/icu/source/i18n"
 )
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/libcmpicu.a"
+    COMMAND "${CMAKE_OBJCOPY}" --redefine-sym uloc_getDefault_skiko=cmp_icu_default
+        --redefine-sym uloc_toLanguageTag_skiko=cmp_icu_tag
+        "${SKIA_LIB_DIR}/libskunicode_icu.a" "${CMAKE_CURRENT_BINARY_DIR}/libcmpicu.a"
+    DEPENDS "${SKIA_LIB_DIR}/libskunicode_icu.a" VERBATIM)
+add_custom_target(cmpicu DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/libcmpicu.a")
+add_dependencies(CmpLinux cmpicu)
 target_link_directories(CmpLinux PRIVATE "${SKIA_LIB_DIR}")
 target_link_options(CmpLinux PRIVATE -Wl,--no-undefined)
 target_link_libraries(CmpLinux PRIVATE -Wl,--start-group
-    skia skia_ganesh_ext skcms svg skparagraph skshaper skunicode_core skunicode_icu
-    icu harfbuzz skresources skottie sksg jsonreader png jpeg webp webp_sse41
-    z expat wuffs freetype2 -Wl,--end-group Fontconfig::Fontconfig SDL2::SDL2)
+    skia skia_ganesh_ext skcms svg skparagraph skshaper skunicode_core
+    "${CMAKE_CURRENT_BINARY_DIR}/libcmpicu.a" harfbuzz skresources skottie sksg jsonreader png jpeg webp webp_sse41
+    zlib expat wuffs freetype2 -Wl,--end-group Fontconfig::Fontconfig SDL2::SDL2 GL)

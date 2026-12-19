@@ -2,7 +2,6 @@
 
 package org.jetbrains.skiko
 
-import kotlinx.cinterop.*
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.PixelGeometry
 

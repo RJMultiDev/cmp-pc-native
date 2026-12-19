@@ -48,7 +48,7 @@ if (providers.gradleProperty("desktopSmoke").isPresent) {
                     providers.gradleProperty("windowsSkikoImportLibrary").orNull?.let { linkerOpts(it, "-limm32") }
                 }
                 if (target.name == "linuxX64") {
-                    linkerOpts("-L${layout.buildDirectory.dir("linux").get().asFile}", "-lCmpLinux", "-L/usr/lib/x86_64-linux-gnu", "-L/usr/lib", "-lSDL2")
+                    linkerOpts("-L${layout.buildDirectory.dir("linux").get().asFile}", "-lCmpLinux")
                 }
             }
         }

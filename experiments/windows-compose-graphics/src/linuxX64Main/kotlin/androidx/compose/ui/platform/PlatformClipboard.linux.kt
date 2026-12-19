@@ -18,11 +18,11 @@ actual class ClipEntry internal constructor(private val text: String) {
     }
 }
 
-@SymbolName("SDL_GetClipboardText")
+@SymbolName("cmp_get_clipboard")
 private external fun getText(): CPointer<ByteVar>?
-@SymbolName("SDL_SetClipboardText")
+@SymbolName("cmp_set_clipboard")
 private external fun setText(value: CPointer<ByteVar>): Int
-@SymbolName("SDL_free")
+@SymbolName("cmp_free")
 private external fun release(value: CPointer<ByteVar>)
 
 class LinuxClipboard {

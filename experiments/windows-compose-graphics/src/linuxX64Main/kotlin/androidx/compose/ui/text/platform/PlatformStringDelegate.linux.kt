@@ -3,7 +3,6 @@ package androidx.compose.ui.text.platform
 import androidx.compose.ui.text.PlatformStringDelegate
 import androidx.compose.ui.text.intl.Locale
 
-
 internal actual fun ActualStringDelegate(): PlatformStringDelegate =
     object : PlatformStringDelegate {
         override fun toUpperCase(string: String, locale: Locale): String =

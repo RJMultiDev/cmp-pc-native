@@ -1,11 +1,8 @@
 # cmp-win-native
 
-为现有 Compose Multiplatform 项目增加 Windows x64 原生目标。Kotlin/Native 编译 `mingwX64` 可执行文件，Win32 管理窗口和输入，Skiko 负责渲染。应用运行无需 JVM。
+为 Compose Multiplatform 提供实验性原生桌面入口。Windows 使用 Win32，Linux 使用 SDL2，macOS 复用 JetBrains 的 AppKit 窗口。应用运行无需 JVM。
 
-> [!NOTE]
-> 当前支持 Windows x64，处于实验阶段。接入从独立的 Windows 入口模块开始，已有 Android、iOS、macOS 或 Desktop JVM 目标可以继续使用当前依赖。
-
-[接入文档](docs/integration.md) · [Windows CI](https://github.com/RJMultiDev/cmp-win-native/actions/workflows/windows-runtime.yml) · [上游源码与许可说明](vendor/README.md)
+[三端入口与构建指南](docs/native-desktop.md) · [Linux / macOS CI](https://github.com/RJMultiDev/cmp-win-native/actions/workflows/desktop.yml) · [Windows 接入文档](docs/integration.md) · [Windows CI](https://github.com/RJMultiDev/cmp-win-native/actions/workflows/windows-runtime.yml) · [上游源码与许可说明](vendor/README.md)
 
 ## 简介
 
@@ -13,7 +10,22 @@
 - **窗口与输入**：Win32 窗口、键鼠、触控、输入法、剪贴板、文件拖放和 DPI 缩放。
 - **可选适配**：Room/SQLite、FileKit 文件对话框、Markdown 渲染。
 
-## 快速接入
+## 单窗口入口
+
+```kotlin
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+
+fun main() = application {
+    Window(onCloseRequest = ::exitApplication, title = "My App") {
+        App()
+    }
+}
+```
+
+目前只有窗口内容参与重组。应用级 `remember`、动态窗口属性和多窗口尚未支持。已有 `rj.compose.windowsApplication` 调用可以保留。
+
+## Windows 快速接入
 
 在已有 CMP 仓库根目录运行以下命令。Windows 检出前请用 `git config --global core.longpaths true` 启用 Git 长路径。
 
@@ -22,7 +34,7 @@ git submodule add https://github.com/RJMultiDev/cmp-win-native.git cmp-win-nativ
 ./cmp-win-native/tools/prepare-runtime.ps1
 ```
 
-在根项目的 `settings.gradle.kts` 中加入 `includeBuild("cmp-win-native")`。Windows 入口模块添加 `rj.compose:cmp-win-native:0.1.5`，并调用 `windowsApplication` 打开共享界面。[完整 Gradle 配置、示例入口和打包步骤](docs/integration.md)
+在根项目的 `settings.gradle.kts` 中加入 `includeBuild("cmp-win-native")`。Windows 入口模块添加 `rj.compose:cmp-win-native:0.1.5`，使用上面的入口打开共享界面。[完整 Gradle 配置、示例入口和打包步骤](docs/integration.md)
 
 准备脚本默认下载并校验 JetBrains 的 Skia Windows x64 预构建包。也可以[手动下载和校验](docs/integration.md#下载-windows-x64-release-zip)，再通过 `-SkiaArchive` 使用本地 ZIP。
 
@@ -36,7 +48,7 @@ git submodule add https://github.com/RJMultiDev/cmp-win-native.git cmp-win-nativ
 | Windows 宿主 | Win32、GDI、Kotlin/Native `mingwX64` |
 | 渲染 | Skiko 0.150.2、固定版本 JetBrains Skia、C ABI 桥接 |
 
-## 构建与验证
+## Windows 构建与验证
 
 构建机需要 Windows x64、JDK 21、PowerShell 7、CMake 3.21+，以及包含 Windows SDK、MSVC x64 工具和 ClangCL 的 Visual Studio Build Tools。
 

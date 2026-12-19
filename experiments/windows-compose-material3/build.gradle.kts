@@ -54,14 +54,9 @@ kotlin {
             dependsOn(skikoMain)
             modulePaths.forEach { kotlin.srcDir(upstream.dir("$it/src/nonJvmMain/kotlin")) }
         }
-        linuxX64Main {
-            kotlin.srcDir("src/mingwX64Main/kotlin")
-            kotlin.exclude("rj/compose/windows/**", "**/Win32Scrollable.kt", "**/PlatformDateFormat.mingw.kt",
-                "**/PlatformClipboard.mingw.kt", "**/PlatformUriHandler.mingw.kt", "**/PlatformStringDelegate.mingw.kt",
-                "**/PlatformLocale.mingw.kt", "**/InteropView.mingw.kt")
-        }
         listOf(mingwX64Main, linuxX64Main).forEach { target ->
             target.configure {
+                kotlin.srcDir("src/desktopNativeMain/kotlin")
                 dependsOn(nonJvmMain)
                 modulePaths.forEach { kotlin.srcDir(upstream.dir("$it/src/nativeMain/kotlin")) }
                 languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
