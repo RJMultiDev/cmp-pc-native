@@ -12,6 +12,7 @@ val sources = mapOf(
 )
 
 kotlin {
+    linuxX64()
     mingwX64()
 
     sourceSets.all {
@@ -45,14 +46,22 @@ kotlin {
             dependsOn(multiplatformMain)
             sources.keys.forEach { kotlin.srcDir(upstream.dir("$it/src/nonJvmMain/kotlin")) }
         }
-        mingwX64Main {
-            dependsOn(nativeCommonMain)
-            sources.keys.forEach { kotlin.srcDir(upstream.dir("$it/src/nativeMain/kotlin")) }
-            // The Native desktop implementations that have no Apple API dependencies
-            // also serve the Windows target. Windows supplies its own wheel, key and clipboard glue.
-            kotlin.srcDir(upstream.dir("foundation/foundation/src/macosMain/kotlin"))
-            kotlin.exclude("**/MacosScrollable.macos.kt", "**/KeyMapping.macos.kt", "**/ClipboardUtils.macos.kt", "**/TextFieldSelectionState.macos.kt")
-            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+        linuxX64Main {
+            kotlin.srcDir("src/mingwX64Main/kotlin")
+            kotlin.exclude("rj/compose/windows/**", "**/Win32Scrollable.kt", "**/PlatformDateFormat.mingw.kt",
+                "**/PlatformClipboard.mingw.kt", "**/PlatformUriHandler.mingw.kt", "**/PlatformStringDelegate.mingw.kt",
+                "**/PlatformLocale.mingw.kt", "**/InteropView.mingw.kt")
+        }
+        listOf(mingwX64Main, linuxX64Main).forEach { target ->
+            target.configure {
+                dependsOn(nativeCommonMain)
+                sources.keys.forEach { kotlin.srcDir(upstream.dir("$it/src/nativeMain/kotlin")) }
+                // The Native desktop implementations that have no Apple API dependencies
+                // also serve the Windows target. Windows supplies its own wheel, key and clipboard glue.
+                kotlin.srcDir(upstream.dir("foundation/foundation/src/macosMain/kotlin"))
+                kotlin.exclude("**/MacosScrollable.macos.kt", "**/KeyMapping.macos.kt", "**/ClipboardUtils.macos.kt", "**/TextFieldSelectionState.macos.kt")
+                languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+            }
         }
     }
 }

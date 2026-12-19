@@ -78,3 +78,13 @@ jobs:
           $database = Join-Path $env:RUNNER_TEMP "cmp-win-room-$([guid]::NewGuid()).db"
           Copy-Item "$bridge/CmpWinSQLite.dll" $bin
           & "$bin/CmpWinRoomSmoke.exe" $database
+      - name: Verify shared desktop entry point
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $bridge = Join-Path $env:RUNNER_TEMP skia-bridge/Release
+          .\gradlew.bat :linkDebugExecutableMingwX64 -PdesktopSmoke "-PwindowsSkikoImportLibrary=$bridge/CmpWinSkiko.lib"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bin = 'build/bin/mingwX64/debugExecutable'
+          Copy-Item "$bridge/CmpWinSkiko.dll","$bridge/icudtl.dat" $bin
+          & "$bin/DesktopSmoke.exe"

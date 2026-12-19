@@ -16,6 +16,7 @@ val sources = mapOf(
 )
 
 kotlin {
+    linuxX64()
     mingwX64 {
         if (importLibrary.isPresent) {
             compilations.getByName("main").cinterops.create("touchSmoke") {
@@ -59,13 +60,22 @@ kotlin {
                 upstream.dir("ui/src/skikoMain/kotlin"),
             )
         }
-        mingwX64Main {
-            dependsOn(skikoMain)
-            sources.forEach { (module, sourceSets) ->
-                sourceSets.forEach { kotlin.srcDir(upstream.dir("$module/src/$it/kotlin")) }
+        linuxX64Main {
+            languageSettings.optIn("kotlin.native.SymbolNameIsInternal")
+            kotlin.srcDir("src/mingwX64Main/kotlin")
+            kotlin.exclude("rj/compose/windows/**", "**/Win32Scrollable.kt", "**/PlatformDateFormat.mingw.kt",
+                "**/PlatformClipboard.mingw.kt", "**/PlatformUriHandler.mingw.kt", "**/PlatformStringDelegate.mingw.kt",
+                "**/PlatformLocale.mingw.kt", "**/InteropView.mingw.kt")
+        }
+        listOf(mingwX64Main, linuxX64Main).forEach { target ->
+            target.configure {
+                dependsOn(skikoMain)
+                sources.forEach { (module, sourceSets) ->
+                    sourceSets.forEach { kotlin.srcDir(upstream.dir("$module/src/$it/kotlin")) }
+                }
+                languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+                if (name == "mingwX64Main" && importLibrary.isPresent) kotlin.srcDir("src/linkSmoke/kotlin")
             }
-            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
-            if (importLibrary.isPresent) kotlin.srcDir("src/linkSmoke/kotlin")
         }
     }
 }

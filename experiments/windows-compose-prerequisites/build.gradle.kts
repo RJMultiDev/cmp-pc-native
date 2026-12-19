@@ -12,6 +12,7 @@ val sources = mapOf(
 )
 
 kotlin {
+    linuxX64()
     mingwX64()
 
     sourceSets.all { languageSettings.optIn("kotlin.contracts.ExperimentalContracts") }
@@ -29,9 +30,11 @@ kotlin {
                 implementation("org.jetbrains.compose.annotation-internal:annotation:1.10.0")
             }
         }
-        mingwX64Main {
-            sources.forEach { (module, sourceSet) ->
-                kotlin.srcDir(upstream.dir("$module/src/$sourceSet/kotlin"))
+        listOf(mingwX64Main, linuxX64Main).forEach { target ->
+            target.configure {
+                sources.forEach { (module, sourceSet) ->
+                    kotlin.srcDir(upstream.dir("$module/src/$sourceSet/kotlin"))
+                }
             }
         }
     }

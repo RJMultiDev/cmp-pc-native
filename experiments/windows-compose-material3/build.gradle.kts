@@ -13,6 +13,7 @@ val modulePaths = listOf(
 )
 
 kotlin {
+    linuxX64()
     mingwX64 {
         if (importLibrary.isPresent) {
             binaries.executable {
@@ -53,12 +54,20 @@ kotlin {
             dependsOn(skikoMain)
             modulePaths.forEach { kotlin.srcDir(upstream.dir("$it/src/nonJvmMain/kotlin")) }
         }
-        mingwX64Main {
-            dependsOn(nonJvmMain)
-            modulePaths.forEach { kotlin.srcDir(upstream.dir("$it/src/nativeMain/kotlin")) }
-            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
-            languageSettings.optIn("kotlin.native.SymbolNameIsInternal")
-            if (importLibrary.isPresent) kotlin.srcDir("src/linkSmoke/kotlin")
+        linuxX64Main {
+            kotlin.srcDir("src/mingwX64Main/kotlin")
+            kotlin.exclude("rj/compose/windows/**", "**/Win32Scrollable.kt", "**/PlatformDateFormat.mingw.kt",
+                "**/PlatformClipboard.mingw.kt", "**/PlatformUriHandler.mingw.kt", "**/PlatformStringDelegate.mingw.kt",
+                "**/PlatformLocale.mingw.kt", "**/InteropView.mingw.kt")
+        }
+        listOf(mingwX64Main, linuxX64Main).forEach { target ->
+            target.configure {
+                dependsOn(nonJvmMain)
+                modulePaths.forEach { kotlin.srcDir(upstream.dir("$it/src/nativeMain/kotlin")) }
+                languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+                languageSettings.optIn("kotlin.native.SymbolNameIsInternal")
+                if (name == "mingwX64Main" && importLibrary.isPresent) kotlin.srcDir("src/linkSmoke/kotlin")
+            }
         }
     }
 }
