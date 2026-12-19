@@ -48,3 +48,10 @@ The `:windowsComposeFoundation` module compiles Foundation, Foundation Layout, A
 The `:windowsComposeMaterial3` module compiles Material3 1.13.0-rc01. Its Windows check round-trips dates through the ICU bridge and clicks a Material3 button using Win32 mouse messages.
 
 The `:windowsPersistence` module compiles the AndroidX Room 2.8.5 and SQLite 2.7.1 Maven source bundles. It links the SQLite 3.50.1 amalgamation through the Windows C ABI, using the same SQLite release embedded by AndroidX SQLite 2.7.1. The Room smoke generates a database implementation with the Room compiler and checks that Unicode data persists after reopening the file. The Skiko build also vendors the Unicode ICU 74.2 internationalization headers matching its Skia archive.
+
+### Android Native runtime dependencies
+
+The Android arm64 runtime uses the Apache 2.0 licensed AndroidX source sets listed below. Original headers are retained. See [Apache License 2.0](compose-multiplatform-core/LICENSE.txt).
+
+- [androidx.annotation 1.9.1](https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.9.1/annotation-1.9.1-sources.jar) — commonMain and nonJvmMain in android-annotation.
+- [androidx.collection 1.5.0](https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.5.0/collection-1.5.0-sources.jar) — commonMain, nonJvmMain, nativeMain, unixMain and linuxMain in android-collection. LockImpl.unix.kt uses LongVar storage for Bionic arm64 pthread_mutexattr_t.

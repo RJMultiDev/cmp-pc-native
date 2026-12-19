@@ -64,3 +64,17 @@ git submodule add https://github.com/RJMultiDev/cmp-pc-native.git cmp-pc-native
 ```
 
 原生桥接和 Material 3 示例的构建命令见[接入文档](docs/integration.md#验证-material-3)。CI 还验证 Skiko 渲染、Win32 窗口输入和 Room 数据库重开。
+
+## Android Native 实验
+
+[arm64 构建](https://github.com/RJMultiDev/cmp-pc-native/actions/workflows/android-native.yml) 将 Compose Runtime 和自定义 Applier 编译为 Kotlin/Native 静态库，再用 NDK 28.2.13676358 链接 NativeActivity。示例使用 ANativeWindow 绘制，点击三个圆形可以切换选中项。APK 无应用 DEX。当前只验证 Runtime 和原生画布，尚不能直接运行 Compose UI 或 Material 3 应用。
+
+在 Linux x64 安装 JDK 21、Android SDK 37.0、Build Tools 37.0.0 和上述 NDK，设置 ANDROID_HOME 后运行：
+
+```bash
+./gradlew -PandroidNative :androidNative:linkDebugStaticAndroidNativeArm64 :androidNative:linkDebugExecutableLinuxX64
+androidNative/build/bin/linuxX64/debugExecutable/CanvasSmoke.kexe
+./tools/package-android.sh
+```
+
+输出为 `androidNative/build/native-apk/ComposeNative.apk`。Linux 测试复用同一画布代码，检查选中项变更与行跨度。触控、生命周期和实际显示仍需 arm64 真机验证。
