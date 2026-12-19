@@ -8,6 +8,7 @@ val renderer = "multiplatform-markdown-renderer"
 
 kotlin {
     mingwX64()
+    linuxX64()
 
     sourceSets {
         commonMain {
@@ -22,7 +23,7 @@ kotlin {
                 implementation(libs.coroutines.core)
             }
         }
-        mingwX64Main {
+        nativeMain {
             kotlin.srcDir(upstream.dir("$renderer/nativeMain"))
         }
     }
