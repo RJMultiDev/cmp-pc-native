@@ -1,14 +1,20 @@
-# cmp-win-native
+# cmp-pc-native
 
 为 Compose Multiplatform 提供实验性原生桌面入口。Windows 使用 Win32，Linux 使用 SDL2，macOS 复用 JetBrains 的 AppKit 窗口。应用运行无需 JVM。
 
-[三端入口与构建指南](docs/native-desktop.md) · [Linux / macOS CI](https://github.com/RJMultiDev/cmp-win-native/actions/workflows/desktop.yml) · [Windows 接入文档](docs/integration.md) · [Windows CI](https://github.com/RJMultiDev/cmp-win-native/actions/workflows/windows-runtime.yml) · [上游源码与许可说明](vendor/README.md)
+[三端入口与构建指南](docs/native-desktop.md) · [Linux / macOS CI](https://github.com/RJMultiDev/cmp-pc-native/actions/workflows/desktop.yml) · [Windows 接入文档](docs/integration.md) · [Windows CI](https://github.com/RJMultiDev/cmp-pc-native/actions/workflows/windows-runtime.yml) · [上游源码与许可说明](vendor/README.md)
 
-## 简介
+## 支持平台
 
-- **界面**：Compose UI、Foundation、动画和 Material 3。可以复用不依赖平台专属 API 的 Composable。
-- **窗口与输入**：Win32 窗口、键鼠、触控、输入法、剪贴板、文件拖放和 DPI 缩放。
-- **可选适配**：Room/SQLite、FileKit 文件对话框、Markdown 渲染。
+| 平台 | Kotlin/Native 目标 | 窗口与渲染 |
+| --- | --- | --- |
+| Windows x64 | `mingwX64` | Win32、Skiko、GDI |
+| Linux x64 | `linuxX64` | SDL2、Skia 软件光栅化 |
+| macOS Apple Silicon | `macosArm64` | JetBrains Compose 原生 Window、AppKit |
+
+三端统一依赖 `rj.compose:cmp-pc-native:0.1.5`，共享 Compose UI、Foundation 和 Material 3。Room、FileKit 和 Markdown 适配模块目前仅支持 Windows。
+
+macOS 的 [应用入口](src/macosArm64Main/kotlin/androidx/compose/ui/window/Application.macos.kt) 负责 AppKit 生命周期与关闭请求，窗口和输入使用 JetBrains 发布的原生实现。[上游窗口源码](vendor/compose-multiplatform-core/compose/ui/ui/src/macosMain/kotlin/androidx/compose/ui/window/ComposeWindow.macos.kt) 已随仓库保留。
 
 ## 单窗口入口
 
@@ -30,11 +36,11 @@ fun main() = application {
 在已有 CMP 仓库根目录运行以下命令。Windows 检出前请用 `git config --global core.longpaths true` 启用 Git 长路径。
 
 ```powershell
-git submodule add https://github.com/RJMultiDev/cmp-win-native.git cmp-win-native
-./cmp-win-native/tools/prepare-runtime.ps1
+git submodule add https://github.com/RJMultiDev/cmp-pc-native.git cmp-pc-native
+./cmp-pc-native/tools/prepare-runtime.ps1
 ```
 
-在根项目的 `settings.gradle.kts` 中加入 `includeBuild("cmp-win-native")`。Windows 入口模块添加 `rj.compose:cmp-win-native:0.1.5`，使用上面的入口打开共享界面。[完整 Gradle 配置、示例入口和打包步骤](docs/integration.md)
+在根项目的 `settings.gradle.kts` 中加入 `includeBuild("cmp-pc-native")`。Windows 入口模块添加 `rj.compose:cmp-pc-native:0.1.5`，使用上面的入口打开共享界面。[完整 Gradle 配置、示例入口和打包步骤](docs/integration.md)
 
 准备脚本默认下载并校验 JetBrains 的 Skia Windows x64 预构建包。也可以[手动下载和校验](docs/integration.md#下载-windows-x64-release-zip)，再通过 `-SkiaArchive` 使用本地 ZIP。
 

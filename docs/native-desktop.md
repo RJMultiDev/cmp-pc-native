@@ -8,11 +8,11 @@
 
 ## 复用入口
 
-在已有项目的 `settings.gradle.kts` 添加 `includeBuild("cmp-win-native")`。以下示例假设独立的桌面入口模块已启用 Kotlin Multiplatform 和 Kotlin Compose 编译器插件。库通过本地组合构建解析，无需发布到 Maven。
+在已有项目的 `settings.gradle.kts` 添加 `includeBuild("cmp-pc-native")`。以下示例假设独立的桌面入口模块已启用 Kotlin Multiplatform 和 Kotlin Compose 编译器插件。库通过本地组合构建解析，无需发布到 Maven。
 
 ```kotlin
 // desktopNative/build.gradle.kts
-val runtime = rootProject.layout.projectDirectory.dir("cmp-win-native/build/linux")
+val runtime = rootProject.layout.projectDirectory.dir("cmp-pc-native/build/linux")
 kotlin {
     linuxX64 {
         binaries.executable {
@@ -24,7 +24,7 @@ kotlin {
         binaries.executable { entryPoint = "example.main" }
     }
     sourceSets.commonMain.dependencies {
-        implementation("rj.compose:cmp-win-native:0.1.5")
+        implementation("rj.compose:cmp-pc-native:0.1.5")
     }
 }
 ```
@@ -62,7 +62,7 @@ LD_LIBRARY_PATH="$PWD/build/linux" build/bin/linuxX64/debugExecutable/DesktopSmo
 
 脚本校验 [JetBrains Skia Linux x64 Release ZIP](https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/Skia-m150-a3f509bf52-linux-Release-x64.zip)，并在 `build/linux` 生成共享库。已有 ZIP 可以用 `./tools/prepare-linux.sh /path/to/skia.zip`。SHA-256 为 `03623be99d095b1426956b496cc291e397e96e189006aa131471d868c7c797de`。
 
-接入后在项目根目录运行 `./gradlew :desktopNative:linkDebugExecutableLinuxX64`，启动时把上面的库路径改为 `$PWD/cmp-win-native/build/linux`。分发时携带共享库并配置加载路径，建议在所支持的最旧发行版上构建。无显示器的 CI 可以用 `xvfb-run -a` 启动。
+接入后在项目根目录运行 `./gradlew :desktopNative:linkDebugExecutableLinuxX64`，启动时把上面的库路径改为 `$PWD/cmp-pc-native/build/linux`。分发时携带共享库并配置加载路径，建议在所支持的最旧发行版上构建。无显示器的 CI 可以用 `xvfb-run -a` 启动。
 
 ## macOS arm64
 

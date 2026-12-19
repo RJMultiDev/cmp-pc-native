@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "cmp-win-native"
+rootProject.name = "cmp-pc-native"
 
 include(":windowsComposeRuntime")
 project(":windowsComposeRuntime").projectDir = file("experiments/windows-compose-runtime")

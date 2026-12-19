@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$BuildDirectory = 'build/cmp-win-native',
+    [string]$BuildDirectory = 'build/cmp-pc-native',
     [string]$SkiaArchive,
     [switch]$WithSqlite,
     [switch]$WithRasterSmoke

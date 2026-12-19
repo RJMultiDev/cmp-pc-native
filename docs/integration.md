@@ -8,7 +8,7 @@
 
 ```powershell
 git config --global core.longpaths true
-git submodule add https://github.com/RJMultiDev/cmp-win-native.git cmp-win-native
+git submodule add https://github.com/RJMultiDev/cmp-pc-native.git cmp-pc-native
 ```
 
 更新已包含该子模块的仓库时，运行 `git submodule sync --recursive` 和 `git submodule update --init --recursive`。Git 记录库提交，团队成员和 CI 会检出同一版本。
@@ -16,7 +16,7 @@ git submodule add https://github.com/RJMultiDev/cmp-win-native.git cmp-win-nativ
 在应用根目录的 `settings.gradle.kts` 中新增两行。保留项目现有的插件和依赖仓库配置。构建所需仓库为 Maven Central、Google Maven 和 Gradle Plugin Portal。
 
 ```kotlin
-includeBuild("cmp-win-native")
+includeBuild("cmp-pc-native")
 include(":windowsApp")
 ```
 
@@ -30,7 +30,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val windowsRuntime = rootProject.layout.projectDirectory.dir("build/cmp-win-native/Release")
+val windowsRuntime = rootProject.layout.projectDirectory.dir("build/cmp-pc-native/Release")
 
 kotlin {
     mingwX64 {
@@ -45,14 +45,14 @@ kotlin {
         commonMain {
             kotlin.srcDir(rootProject.file("composeApp/src/commonMain/kotlin"))
             dependencies {
-                implementation("rj.compose:cmp-win-native:0.1.5")
+                implementation("rj.compose:cmp-pc-native:0.1.5")
             }
         }
     }
 }
 ```
 
-`cmp-win-native` 是 Git composite build 的统一依赖入口，已公开 Material 3、Foundation、Compose UI 和 Win32 宿主。复用已有源码时，`windowsApp` 还需要声明这些源码所用、且提供 `mingwX64` 变体的业务依赖。把 Android、JVM 或 Apple 专属实现留在各自源集，给共享代码里的 `expect` 补上 Windows `actual`。Compose Resources 生成的 `Res` 调用和平台专属库需要单独适配。Windows 源集应使用本库提供的 UI 依赖，避免同时拉入官方未提供 Windows 原生变体的 UI 工件。
+`cmp-pc-native` 是 Git composite build 的统一依赖入口，已公开 Material 3、Foundation、Compose UI 和 Win32 宿主。复用已有源码时，`windowsApp` 还需要声明这些源码所用、且提供 `mingwX64` 变体的业务依赖。把 Android、JVM 或 Apple 专属实现留在各自源集，给共享代码里的 `expect` 补上 Windows `actual`。Compose Resources 生成的 `Res` 调用和平台专属库需要单独适配。Windows 源集应使用本库提供的 UI 依赖，避免同时拉入官方未提供 Windows 原生变体的 UI 工件。
 
 在 `windowsApp/src/mingwX64Main/kotlin/example/Main.kt` 中调用已有根界面。按项目实际包名修改 `App` 的 import。
 
@@ -77,10 +77,10 @@ fun main() = application {
 在应用仓库根目录执行。准备脚本会下载并校验 JetBrains 的 Skia 预构建包，构建 x64 原生桥接，并把 `.lib`、`.dll` 和 ICU 数据放在统一目录。已下载的归档和 CMake 构建目录可复用。
 
 ```powershell
-./cmp-win-native/tools/prepare-runtime.ps1
+./cmp-pc-native/tools/prepare-runtime.ps1
 ./gradlew.bat :windowsApp:linkReleaseExecutableMingwX64
 
-$runtime = 'build/cmp-win-native/Release'
+$runtime = 'build/cmp-pc-native/Release'
 $bin = 'windowsApp/build/bin/mingwX64/releaseExecutable'
 Copy-Item "$runtime/CmpWinSkiko.dll", "$runtime/icudtl.dat" $bin
 & "$bin/WindowsApp.exe"
@@ -98,7 +98,7 @@ Copy-Item "$runtime/CmpWinSkiko.dll", "$runtime/icudtl.dat" $bin
 
 ```powershell
 $name = 'Skia-m150-a3f509bf52-windows-Release-x64.zip'
-$dir = 'build/cmp-win-native'
+$dir = 'build/cmp-pc-native'
 New-Item -ItemType Directory -Force $dir | Out-Null
 $zip = Join-Path $dir $name
 curl.exe --fail --location --retry 3 --output $zip "https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/$name"
@@ -108,7 +108,7 @@ $expected = 'B7891ECC225D7D7E890E42E92B9C7F959529DB469F6A052FA95DEF5D92E2D5B6'
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
     throw 'Skia ZIP 的 SHA-256 与官方发布值不一致。'
 }
-./cmp-win-native/tools/prepare-runtime.ps1 -SkiaArchive $zip
+./cmp-pc-native/tools/prepare-runtime.ps1 -SkiaArchive $zip
 ```
 
 ### 使用已有的 ZIP 或解压目录
@@ -116,15 +116,15 @@ if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
 如果已保存官方 ZIP，用下面的命令替代第 3 步的准备命令。脚本检查 SHA-256，直接解压本地归档，省去 Skia 下载。Room 项目可以同时加上 `-WithSqlite`。
 
 ```powershell
-./cmp-win-native/tools/prepare-runtime.ps1 -SkiaArchive 'D:/deps/Skia-m150-a3f509bf52-windows-Release-x64.zip'
+./cmp-pc-native/tools/prepare-runtime.ps1 -SkiaArchive 'D:/deps/Skia-m150-a3f509bf52-windows-Release-x64.zip'
 ```
 
 若已解压同一个归档，`SKIA_ROOT` 指向含 `include` 和 `out/Release-windows-x64` 的目录。以下命令生成相同目录结构，第 3 步的 Gradle 链接和打包命令可以直接复用。
 
 ```powershell
 $skiaRoot = 'D:/deps/skia-m150-a3f509bf52'
-$bridge = 'build/cmp-win-native'
-cmake -S cmp-win-native/experiments/windows-compose-runtime/skia-bridge -B $bridge -A x64 -T ClangCL "-DSKIA_ROOT=$skiaRoot"
+$bridge = 'build/cmp-pc-native'
+cmake -S cmp-pc-native/experiments/windows-compose-runtime/skia-bridge -B $bridge -A x64 -T ClangCL "-DSKIA_ROOT=$skiaRoot"
 cmake --build $bridge --config Release --target CmpWinSkiko --parallel 2
 ```
 
@@ -142,11 +142,11 @@ Room 还需在应用中配置 KSP 和 `androidx.room:room-compiler:2.8.5`，使�
 
 ## 验证 Material 3
 
-以下命令从 `cmp-win-native` 仓库根目录运行，适合在接入应用前验证本机工具链。
+以下命令从 `cmp-pc-native` 仓库根目录运行，适合在接入应用前验证本机工具链。
 
 ```powershell
 ./tools/prepare-runtime.ps1
-$runtime = (Resolve-Path build/cmp-win-native/Release).Path
+$runtime = (Resolve-Path build/cmp-pc-native/Release).Path
 ./gradlew.bat :windowsComposeMaterial3:linkDebugExecutableMingwX64 "-PwindowsSkikoImportLibrary=$runtime/CmpWinSkiko.lib"
 $bin = 'experiments/windows-compose-material3/build/bin/mingwX64/debugExecutable'
 Copy-Item "$runtime/CmpWinSkiko.dll", "$runtime/icudtl.dat" $bin
@@ -157,7 +157,7 @@ Copy-Item "$runtime/CmpWinSkiko.dll", "$runtime/icudtl.dat" $bin
 
 | 现象 | 检查项 |
 | --- | --- |
-| Gradle 找不到 `cmp-win-native` | 确认子模块已检出、`includeBuild` 指向正确目录，并使用 `rj.compose:cmp-win-native:0.1.5` |
+| Gradle 找不到 `cmp-pc-native` | 确认子模块已检出、`includeBuild` 指向正确目录，并使用 `rj.compose:cmp-pc-native:0.1.5` |
 | 依赖提示没有 `mingwX64` 变体 | 检查 Windows 入口是否引入了 JVM、Android 或 Apple 库，以及重复的官方 Compose UI 组件 |
 | CMake 找不到 ClangCL 或 Windows SDK | 在 Visual Studio Installer 中安装 Clang、MSVC x64 工具及 Windows SDK |
 | EXE 启动时缺少 DLL 或文本渲染异常 | 检查 EXE 旁是否有来自同一次构建的 `CmpWinSkiko.dll` 与 `icudtl.dat` |
